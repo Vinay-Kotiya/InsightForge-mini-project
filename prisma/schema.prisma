@@ -1,0 +1,212 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DatasetStatus {
+  DRAFT
+  READY
+  PROCESSING
+  COMPLETED
+  PARTIALLY_COMPLETED
+  FAILED
+}
+
+enum ThemeStatus {
+  GENERATED
+  APPROVED
+  REJECTED
+  MERGED
+  SPLIT
+}
+
+enum PatternType {
+  ISOLATED
+  EMERGING
+  RECURRING
+}
+
+enum WorkflowStatus {
+  QUEUED
+  PROCESSING
+  COMPLETED
+  PARTIALLY_COMPLETED
+  FAILED
+}
+
+enum LogLevel {
+  INFO
+  WARNING
+  ERROR
+}
+
+enum ReviewActionType {
+  THEME_RENAMED
+  THEMES_MERGED
+  THEME_SPLIT
+  THEME_APPROVED
+  THEME_REJECTED
+  REPORT_SAVED
+}
+
+model Dataset {
+  id               String        @id @default(cuid())
+  name             String
+  originalFileName String
+  status           DatasetStatus @default(DRAFT)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  feedbackItems FeedbackItem[]
+  themes        Theme[]
+  workflowRuns  WorkflowRun[]
+  reviewActions ReviewAction[]
+  reports       SynthesisReport[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model FeedbackItem {
+  id           String   @id @default(cuid())
+  datasetId    String
+  referenceId  String
+  feedbackText String   @db.Text
+  source       String
+  userType     String
+  productArea  String
+  feedbackDate DateTime
+  rating       Float?
+  rowNumber    Int
+  createdAt    DateTime @default(now())
+
+  dataset    Dataset         @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  themeLinks ThemeFeedback[]
+
+  @@unique([datasetId, referenceId])
+  @@index([datasetId])
+  @@index([source])
+  @@index([userType])
+  @@index([productArea])
+  @@index([feedbackDate])
+}
+
+model Theme {
+  id                       String      @id @default(cuid())
+  datasetId                String
+  name                     String
+  summary                  String      @db.Text
+  recurringProblem         String      @db.Text
+  proposedProblemStatement String      @db.Text
+  patternType              PatternType
+  confidence               Float?
+  status                   ThemeStatus @default(GENERATED)
+  historicalComparison     Json?
+  createdAt                DateTime    @default(now())
+  updatedAt                DateTime    @updatedAt
+
+  dataset       Dataset         @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  feedbackLinks ThemeFeedback[]
+  reviewActions ReviewAction[]
+
+  @@index([datasetId])
+  @@index([status])
+}
+
+model ThemeFeedback {
+  themeId        String
+  feedbackItemId String
+  createdAt      DateTime @default(now())
+
+  theme        Theme        @relation(fields: [themeId], references: [id], onDelete: Cascade)
+  feedbackItem FeedbackItem @relation(fields: [feedbackItemId], references: [id], onDelete: Cascade)
+
+  @@id([themeId, feedbackItemId])
+  @@index([feedbackItemId])
+}
+
+model HistoricalTheme {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @db.Text
+  productArea String
+  noteDate    DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([productArea])
+}
+
+model WorkflowRun {
+  id            String         @id @default(cuid())
+  datasetId     String
+  workflowType  String
+  status        WorkflowStatus @default(QUEUED)
+  model         String?
+  promptVersion String?
+  startedAt     DateTime?
+  completedAt   DateTime?
+  errorMessage  String?        @db.Text
+  createdAt     DateTime       @default(now())
+
+  dataset Dataset       @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  logs    WorkflowLog[]
+
+  @@index([datasetId])
+  @@index([status])
+}
+
+model WorkflowLog {
+  id            String   @id @default(cuid())
+  workflowRunId String
+  level         LogLevel
+  step          String
+  message       String   @db.Text
+  metadata      Json?
+  createdAt     DateTime @default(now())
+
+  workflowRun WorkflowRun @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+
+  @@index([workflowRunId])
+  @@index([level])
+}
+
+model ReviewAction {
+  id         String           @id @default(cuid())
+  datasetId  String
+  themeId    String?
+  action     ReviewActionType
+  beforeData Json?
+  afterData  Json?
+  reason     String?          @db.Text
+  createdAt  DateTime         @default(now())
+
+  dataset Dataset @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  theme   Theme?  @relation(fields: [themeId], references: [id], onDelete: SetNull)
+
+  @@index([datasetId])
+  @@index([themeId])
+  @@index([action])
+}
+
+model SynthesisReport {
+  id         String   @id @default(cuid())
+  datasetId  String
+  title      String
+  reportData Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  dataset Dataset @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+
+  @@index([datasetId])
+}

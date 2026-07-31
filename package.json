@@ -4,10 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run --config vitest.config.ts",
+    "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:integration:watch": "dotenv -e .env.test -- vitest --config vitest.integration.config.ts",
     "db:test:migrate": "dotenv -e .env.test -- prisma migrate deploy",

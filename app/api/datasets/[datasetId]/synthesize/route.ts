@@ -82,14 +82,6 @@ export async function POST(_request: Request, context: SynthesisRouteContext) {
       },
       { status: 500 },
     );
-    // return NextResponse.json(
-    //   {
-    //     success: false,
-    //     message:
-    //       "The synthesis workflow failed. Review the workflow logs for details.",
-    //   },
-    //   { status: 500 },
-    // );
   }
 }
 

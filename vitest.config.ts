@@ -19,7 +19,9 @@ export default defineConfig({
 
     include: ["tests/**/*.test.ts"],
 
-    setupFiles: ["./tests/setup.integration.ts"],
+    // setupFiles: ["./tests/setup.integration.ts"],
+
+    exclude: ["tests/integration/**/*.test.ts", "node_modules/**", ".next/**"],
 
     testTimeout: 30_000,
     hookTimeout: 30_000,

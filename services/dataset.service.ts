@@ -55,9 +55,24 @@ export async function createDatasetWithFeedback(input: CreateDatasetInput) {
 export async function getDatasets() {
   return db.dataset.findMany({
     orderBy: {
-      createdAt: "desc",
+      updatedAt: "desc",
     },
-    include: {
+
+    select: {
+      id: true,
+      name: true,
+      originalFileName: true,
+      status: true,
+      createdAt: true,
+      updatedAt: true,
+
+      themes: {
+        select: {
+          id: true,
+          status: true,
+        },
+      },
+
       _count: {
         select: {
           feedbackItems: true,

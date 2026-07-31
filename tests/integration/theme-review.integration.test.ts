@@ -17,7 +17,10 @@ import {
 } from "@/tests/helper/integration-factories";
 
 describe("theme review workflow", () => {
-  beforeEach(cleanTestDatabase);
+  //   beforeEach(cleanTestDatabase);
+  beforeEach(async () => {
+    await cleanTestDatabase();
+  });
   //   afterEach(cleanTestDatabase);
 
   it("approves a GENERATED theme", async () => {

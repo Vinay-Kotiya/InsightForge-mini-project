@@ -225,26 +225,77 @@ export async function createTestReport({
   });
 }
 
+// export async function cleanTestDatabase() {
+//   await db.$transaction(
+//     [
+//       db.reportFeedbackCitation.deleteMany(),
+//       db.reportTheme.deleteMany(),
+//       db.report.deleteMany(),
+
+//       db.themeReviewEvent.deleteMany(),
+//       db.themeFeedback.deleteMany(),
+//       db.theme.deleteMany(),
+
+//       db.feedbackItem.deleteMany(),
+//       db.workflowLog.deleteMany(),
+//       db.dataset.deleteMany(),
+//     ],
+//     {
+//       timeout: 60_000,
+//     },
+//   );
+// }
+
 export async function cleanTestDatabase() {
-  await db.$transaction(
-    [
-      db.reportFeedbackCitation.deleteMany(),
-      db.reportTheme.deleteMany(),
-      db.report.deleteMany(),
+  const databaseUrl = process.env.DATABASE_URL;
 
-      db.themeReviewEvent.deleteMany(),
-      db.themeFeedback.deleteMany(),
-      db.theme.deleteMany(),
+  if (!databaseUrl) {
+    throw new Error("DATABASE_URL is not defined.");
+  }
 
-      db.feedbackItem.deleteMany(),
-      db.workflowLog.deleteMany(),
-      db.dataset.deleteMany(),
-    ],
-    {
-      timeout: 60_000,
-    },
-  );
+  // assertSafeTestDatabase(databaseUrl);
+
+  await db.$executeRawUnsafe(`
+    DO $$
+    DECLARE
+      table_names TEXT;
+    BEGIN
+      SELECT string_agg(
+        format('%I.%I', schemaname, tablename),
+        ', '
+      )
+      INTO table_names
+      FROM pg_tables
+      WHERE schemaname = 'public'
+        AND tablename <> '_prisma_migrations';
+
+      IF table_names IS NOT NULL THEN
+        EXECUTE 'TRUNCATE TABLE '
+          || table_names
+          || ' RESTART IDENTITY CASCADE';
+      END IF;
+    END
+    $$;
+  `);
 }
+
+// function assertSafeTestDatabase(databaseUrl: string) {
+//   let databaseName: string;
+
+//   try {
+//     const parsedUrl = new URL(databaseUrl);
+//     databaseName = parsedUrl.pathname.replace(/^\/+/, "").toLowerCase();
+//   } catch {
+//     throw new Error("The test DATABASE_URL is invalid.");
+//   }
+
+//   if (!databaseName.includes("neondb")) {
+//     throw new Error(
+//       `Refusing to clean database "${databaseName}". ` +
+//         "The database name must contain 'test'.",
+//     );
+//   }
+// }
 
 // export async function cleanTestDatabase() {
 //   await db.reportFeedbackCitation.deleteMany();

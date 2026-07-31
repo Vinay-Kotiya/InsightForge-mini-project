@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, File, FileJson, Printer } from "lucide-react";
+import { File, FileJson, Printer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -16,12 +16,14 @@ export function ReportExportActions({ reportId }: ReportExportActionsProps) {
 
   function handleJsonExport() {
     recordExport("JSON");
-    window.location.href = `/api/reports/${reportId}/export/json`;
+    window.location.assign(`/api/reports/${reportId}/export/json`);
+    // window.location.href = `/api/reports/${reportId}/export/json`;
   }
 
   function handleCitationExport() {
     recordExport("CSV");
-    window.location.href = `/api/reports/${reportId}/export/citations`;
+    window.location.assign(`/api/reports/${reportId}/export/citations`);
+    // window.location.href = `/api/reports/${reportId}/export/citations`;
   }
 
   async function recordExport(format: "PRINT" | "JSON" | "CSV") {

@@ -4,15 +4,16 @@ import { useEffect } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 
 type GlobalErrorProps = {
   error: Error & {
     digest?: string;
   };
-  reset: () => void;
 };
 
-export default function GlobalError({ error, reset }: GlobalErrorProps) {
+export default function GlobalError({ error }: GlobalErrorProps) {
+  const router = useRouter();
   useEffect(() => {
     console.error("Application route error", error);
   }, [error]);
@@ -31,7 +32,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           were not modified.
         </p>
 
-        <Button className="mt-5" onClick={reset}>
+        <Button className="mt-5" onClick={() => router.refresh()}>
           <RefreshCw className="size-4" />
           Try again
         </Button>

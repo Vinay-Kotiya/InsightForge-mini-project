@@ -14,7 +14,10 @@ import {
 } from "@/tests/helper/integration-factories";
 
 describe("report exports", () => {
-  beforeEach(cleanTestDatabase);
+  //   beforeEach(cleanTestDatabase);
+  beforeEach(async () => {
+    await cleanTestDatabase();
+  });
   //   afterEach(() => {
   //     vi.restoreAllMocks();
   //     return cleanTestDatabase();

@@ -16,82 +16,135 @@ type DashboardMetricsProps = {
 };
 
 export function DashboardMetrics({ metrics }: DashboardMetricsProps) {
-  const items = [
-    {
-      label: "Datasets",
-      value: metrics.datasetCount,
-      description: "Uploaded feedback collections",
-      icon: Database,
-    },
+  const primaryMetrics = [
     {
       label: "Feedback records",
       value: metrics.feedbackCount,
-      description: "Rows available for synthesis",
+      description: "Validated source records available for synthesis",
       icon: MessageSquareText,
-    },
-    {
-      label: "Active themes",
-      value: metrics.themeCount,
-      description: "Non-archived synthesized themes",
-      icon: Sparkles,
+      iconClassName: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+      accentClassName: "from-blue-500",
     },
     {
       label: "Pending review",
       value: metrics.pendingThemeCount,
-      description: "Themes awaiting a decision",
+      description: "Generated themes awaiting a human decision",
       icon: AlertTriangle,
+      iconClassName: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+      accentClassName: "from-amber-500",
     },
     {
-      label: "Approved",
+      label: "Approved findings",
       value: metrics.approvedThemeCount,
-      description: "Human-approved themes",
+      description: "Themes approved through the review workflow",
       icon: CheckCircle2,
+      iconClassName: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+      accentClassName: "from-emerald-500",
     },
     {
       label: "Final reports",
       value: metrics.finalReportCount,
-      description: "Immutable reviewed reports",
+      description: "Immutable reviewed synthesis snapshots",
       icon: FileCheck2,
+      iconClassName: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
+      accentClassName: "from-violet-500",
+    },
+  ];
+
+  const secondaryMetrics = [
+    {
+      label: "Datasets",
+      value: metrics.datasetCount,
+      icon: Database,
+    },
+    {
+      label: "Active themes",
+      value: metrics.themeCount,
+      icon: Sparkles,
     },
     {
       label: "Historical themes",
       value: metrics.historicalThemeCount,
-      description: "Themes used for comparison",
       icon: History,
     },
   ];
 
   return (
-    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {items.map((item) => {
-        const Icon = item.icon;
+    <section aria-label="Workspace metrics" className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {primaryMetrics.map((item) => {
+          const Icon = item.icon;
 
-        return (
-          <Card key={item.label}>
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">
-                    {item.label}
-                  </p>
+          return (
+            <Card
+              key={item.label}
+              className="group relative overflow-hidden border-border/70 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-md"
+            >
+              <div
+                className={[
+                  "absolute inset-x-0 top-0 h-0.5 bg-linear-to-r to-transparent",
+                  item.accentClassName,
+                ].join(" ")}
+              />
 
-                  <p className="mt-2 text-3xl font-semibold tracking-tight">
-                    {item.value.toLocaleString("en-IN")}
-                  </p>
+              <CardContent className="p-5">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-muted-foreground">
+                      {item.label}
+                    </p>
+
+                    <p className="mt-3 text-3xl font-semibold tracking-tight">
+                      {item.value.toLocaleString("en-IN")}
+                    </p>
+
+                    <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                      {item.description}
+                    </p>
+                  </div>
+
+                  <div
+                    className={[
+                      "flex size-11 shrink-0 items-center justify-center rounded-2xl",
+                      "transition-transform duration-300 group-hover:scale-105",
+                      item.iconClassName,
+                    ].join(" ")}
+                  >
+                    <Icon className="size-5" />
+                  </div>
                 </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
 
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
-                  <Icon className="size-5 text-muted-foreground" />
-                </div>
+      <div className="grid gap-px overflow-hidden rounded-2xl border bg-border sm:grid-cols-3">
+        {secondaryMetrics.map((item) => {
+          const Icon = item.icon;
+
+          return (
+            <div
+              key={item.label}
+              className="group flex items-center justify-between gap-4 bg-card p-4 transition-colors hover:bg-primary/5 sm:p-5"
+            >
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">
+                  {item.label}
+                </p>
+
+                <p className="mt-1 text-xl font-semibold tracking-tight">
+                  {item.value.toLocaleString("en-IN")}
+                </p>
               </div>
 
-              <p className="mt-3 text-xs leading-5 text-muted-foreground">
-                {item.description}
-              </p>
-            </CardContent>
-          </Card>
-        );
-      })}
+              <div className="flex size-9 items-center justify-center rounded-xl bg-muted text-muted-foreground transition-all duration-200 group-hover:bg-primary/10 group-hover:text-primary">
+                <Icon className="size-4" />
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </section>
   );
 }

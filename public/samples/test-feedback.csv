@@ -1,0 +1,4 @@
+feedback_text,source,user_type,product_area,date,rating
+"Checkout is slow","","business","checkout","2026-07-01",2
+"Billing is confusing","email","admin","billing","2026-07-02",3
+"Too many alerts","survey","end user","notifications","2026-07-03",2

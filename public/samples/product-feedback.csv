@@ -1,0 +1,13 @@
+feedback_text,source,user_type,product_area,date,rating
+"Checkout takes too long after I click pay","support","business","checkout","2026-06-03",2
+"The payment page freezes for several seconds","email","business","checkout","2026-06-08",2
+"I had to press the checkout button twice","in-app","end user","checkout","2026-06-14",3
+"Completing payment on mobile is very slow","support","end user","checkout","2026-07-02",2
+"I cannot find invoices from previous months","email","admin","billing","2026-06-05",3
+"The billing section hides my downloadable invoices","support","admin","billing","2026-06-18",2
+"Please make subscription receipts easier to locate","survey","business","billing","2026-07-04",3
+"I receive too many notification emails","survey","end user","notifications","2026-06-11",2
+"There should be separate controls for email alerts","in-app","admin","notifications","2026-07-09",3
+"Reporting needs filters for customer type","support","business","reporting","2026-06-21",4
+"I need to export reports using a custom date range","email","admin","reporting","2026-07-13",3
+"The profile avatar should support animated images","survey","end user","profile","2026-07-19",4

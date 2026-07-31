@@ -1,36 +1,90 @@
 import "server-only";
-import { PrismaPg } from "@prisma/adapter-pg";
 
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/lib/generated/prisma/client";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
-function createPrismaClient(): PrismaClient {
-  const connectionString = process.env.DATABASE_URL;
+const isTest = process.env.NODE_ENV === "test";
 
-  if (!connectionString) {
-    throw new Error(
-      "DATABASE_URL environment variable is not defined. Add it to your .env file.",
-    );
-  }
+const adapter = new PrismaPg({
+  connectionString: process.env.DATABASE_URL!,
 
-  const adapter = new PrismaPg({
-    connectionString,
-  });
+  /*
+   * Integration tests run sequentially and do not need
+   * a large connection pool.
+   */
+  max: isTest ? 1 : 10,
 
-  return new PrismaClient({
+  /*
+   * Prisma v7 + pg defaults to a 10-second idle timeout.
+   * Keep test connections alive longer.
+   */
+  idleTimeoutMillis: isTest ? 300_000 : 30_000,
+
+  /*
+   * Fail clearly if PostgreSQL cannot establish a connection.
+   */
+  connectionTimeoutMillis: 30_000,
+
+  /*
+   * Helps prevent network infrastructure from silently
+   * dropping an inactive TCP connection.
+   */
+  keepAlive: true,
+
+  allowExitOnIdle: false,
+});
+
+export const db =
+  globalForPrisma.prisma ??
+  new PrismaClient({
     adapter,
-    log:
-      process.env.NODE_ENV === "development"
-        ? ["query", "error", "warn"]
-        : ["error"],
+    transactionOptions: {
+      maxWait: 30_000,
+      timeout: 60_000,
+    },
   });
-}
-
-export const db = globalForPrisma.prisma ?? createPrismaClient();
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = db;
 }
+
+// import "server-only";
+// import { PrismaPg } from "@prisma/adapter-pg";
+
+// import { PrismaClient } from "@/lib/generated/prisma/client";
+
+// const globalForPrisma = globalThis as unknown as {
+//   prisma: PrismaClient | undefined;
+// };
+
+// function createPrismaClient(): PrismaClient {
+//   const connectionString = process.env.DATABASE_URL;
+
+//   if (!connectionString) {
+//     throw new Error(
+//       "DATABASE_URL environment variable is not defined. Add it to your .env file.",
+//     );
+//   }
+
+//   const adapter = new PrismaPg({
+//     connectionString,
+//   });
+
+//   return new PrismaClient({
+//     adapter,
+//     log:
+//       process.env.NODE_ENV === "development"
+//         ? ["query", "error", "warn"]
+//         : ["error"],
+//   });
+// }
+
+// export const db = globalForPrisma.prisma ?? createPrismaClient();
+
+// if (process.env.NODE_ENV !== "production") {
+//   globalForPrisma.prisma = db;
+// }

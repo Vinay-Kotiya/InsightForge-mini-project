@@ -25,8 +25,7 @@ enum ThemeStatus {
   GENERATED
   APPROVED
   REJECTED
-  MERGED
-  SPLIT
+  ARCHIVED
 }
 
 enum PatternType {
@@ -50,12 +49,18 @@ enum LogLevel {
 }
 
 enum ReviewActionType {
-  THEME_RENAMED
-  THEMES_MERGED
-  THEME_SPLIT
-  THEME_APPROVED
-  THEME_REJECTED
-  REPORT_SAVED
+  RENAMED
+  APPROVED
+  REJECTED
+  MERGED
+  SPLIT
+  REPORT_CREATED
+  REPORT_EXPORTED
+}
+
+enum ReportStatus {
+  DRAFT
+  FINAL
 }
 
 model Dataset {
@@ -69,11 +74,12 @@ model Dataset {
   feedbackItems FeedbackItem[]
   themes        Theme[]
   workflowRuns  WorkflowRun[]
-  reviewActions ReviewAction[]
-  reports       SynthesisReport[]
+  reviewEvents  ThemeReviewEvent[]
+  reports       Report[]
 
   @@index([status])
   @@index([createdAt])
+  @@index([updatedAt])
 }
 
 model FeedbackItem {
@@ -89,8 +95,9 @@ model FeedbackItem {
   rowNumber    Int
   createdAt    DateTime @default(now())
 
-  dataset    Dataset         @relation(fields: [datasetId], references: [id], onDelete: Cascade)
-  themeLinks ThemeFeedback[]
+  dataset         Dataset                  @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  themeLinks      ThemeFeedback[]
+  reportCitations ReportFeedbackCitation[]
 
   @@unique([datasetId, referenceId])
   @@index([datasetId])
@@ -111,15 +118,19 @@ model Theme {
   confidence               Float?
   status                   ThemeStatus @default(GENERATED)
   historicalComparison     Json?
-  createdAt                DateTime    @default(now())
-  updatedAt                DateTime    @updatedAt
 
-  dataset       Dataset         @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  dataset       Dataset            @relation(fields: [datasetId], references: [id], onDelete: Cascade)
   feedbackLinks ThemeFeedback[]
-  reviewActions ReviewAction[]
+  reviewEvents  ThemeReviewEvent[]
+  reportThemes  ReportTheme[]
 
   @@index([datasetId])
+  @@index([datasetId, status])
   @@index([status])
+  @@index([createdAt])
 }
 
 model ThemeFeedback {
@@ -180,33 +191,91 @@ model WorkflowLog {
   @@index([level])
 }
 
-model ReviewAction {
-  id         String           @id @default(cuid())
-  datasetId  String
-  themeId    String?
-  action     ReviewActionType
-  beforeData Json?
-  afterData  Json?
-  reason     String?          @db.Text
-  createdAt  DateTime         @default(now())
+model ThemeReviewEvent {
+  id        String           @id @default(cuid())
+  datasetId String
+  themeId   String?
+  action    ReviewActionType
+
+  previousValue Json?
+  newValue      Json?
+  metadata      Json?
+
+  createdAt DateTime @default(now())
 
   dataset Dataset @relation(fields: [datasetId], references: [id], onDelete: Cascade)
   theme   Theme?  @relation(fields: [themeId], references: [id], onDelete: SetNull)
 
-  @@index([datasetId])
-  @@index([themeId])
+  @@index([datasetId, createdAt])
+  @@index([themeId, createdAt])
   @@index([action])
 }
 
-model SynthesisReport {
-  id         String   @id @default(cuid())
-  datasetId  String
-  title      String
-  reportData Json
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+model Report {
+  id        String       @id @default(cuid())
+  datasetId String
+  title     String
+  status    ReportStatus @default(DRAFT)
 
-  dataset Dataset @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  totalFeedbackCount Int
+  approvedThemeCount Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  dataset Dataset       @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  themes  ReportTheme[]
 
   @@index([datasetId])
+  @@index([datasetId, status])
+  @@index([status, createdAt])
+}
+
+model ReportTheme {
+  id       String @id @default(cuid())
+  reportId String
+  themeId  String
+
+  position Int
+
+  name                     String
+  summary                  String
+  recurringProblem         String
+  proposedProblemStatement String
+  patternType              PatternType
+  supportingFeedbackCount  Int
+  historicalComparison     Json?
+
+  createdAt DateTime @default(now())
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  theme  Theme  @relation(fields: [themeId], references: [id], onDelete: Restrict)
+
+  feedbackCitations ReportFeedbackCitation[]
+
+  @@unique([reportId, themeId])
+  @@index([reportId, position])
+  @@index([themeId])
+}
+
+model ReportFeedbackCitation {
+  id             String @id @default(cuid())
+  reportThemeId  String
+  feedbackItemId String
+
+  referenceId  String
+  feedbackText String
+  source       String
+  userType     String
+  productArea  String
+  feedbackDate DateTime
+  rating       Int?
+
+  createdAt DateTime @default(now())
+
+  reportTheme  ReportTheme  @relation(fields: [reportThemeId], references: [id], onDelete: Cascade)
+  feedbackItem FeedbackItem @relation(fields: [feedbackItemId], references: [id], onDelete: Restrict)
+
+  @@unique([reportThemeId, feedbackItemId])
+  @@index([feedbackItemId])
 }

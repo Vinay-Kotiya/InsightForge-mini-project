@@ -1,0 +1,13 @@
+﻿feedback_text,source,user_type,product_area,date,rating
+Checkout page takes more than ten seconds to load,support,business,checkout,2026-05-02,2
+Payment freezes after I enter card details,email,end user,checkout,2026-05-09,1
+The Pay button remains disabled even after completing the form,in-app,business,checkout,2026-05-16,2
+Checkout fails on mobile but works on desktop,support,end user,checkout,2026-05-22,2
+I was charged but the order confirmation did not appear,email,business,checkout,2026-06-01,1
+The checkout spinner never stops,survey,end user,checkout,2026-06-08,2
+Payment retries create duplicate pending orders,support,admin,checkout,2026-06-14,1
+Checkout redirects me back to the cart,in-app,end user,checkout,2026-06-21,2
+Saved cards are not available during checkout,email,business,checkout,2026-07-03,3
+The billing address form resets unexpectedly,support,end user,checkout,2026-07-10,2
+Checkout is much slower during evening hours,survey,business,checkout,2026-07-18,2
+I cannot complete payment when using a coupon,in-app,end user,checkout,2026-07-25,1

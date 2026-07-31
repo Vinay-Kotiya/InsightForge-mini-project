@@ -191,7 +191,7 @@ function ReviewQueueEmptyState() {
         </p>
 
         <Button variant="outline" size="sm" className="mt-5 bg-background">
-          <Link href="/reports">
+          <Link href="/reports" className="flex gap-1">
             <Sparkles className="size-4" />
             View report readiness
           </Link>

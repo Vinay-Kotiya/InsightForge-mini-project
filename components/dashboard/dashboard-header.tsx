@@ -77,14 +77,14 @@ export function DashboardHeader({ metrics }: DashboardHeaderProps) {
 
         <div className="flex shrink-0 flex-wrap gap-2">
           <Button variant="outline" className="bg-background/80">
-            <Link href="/reports" className="flex gap-1">
+            <Link href="/reports" className="flex gap-1 items-center">
               <FileCheck2 className="size-4" />
               View reports
             </Link>
           </Button>
 
           <Button className="shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-            <Link href="/datasets/new" className="flex gap-1">
+            <Link href="/datasets/new" className="flex gap-1 items-center">
               <Plus className="size-4" />
               Upload feedback
               <ArrowUpRight className="size-3.5" />

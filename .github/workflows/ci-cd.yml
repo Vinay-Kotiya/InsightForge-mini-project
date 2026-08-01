@@ -20,8 +20,6 @@ concurrency:
 
 env:
   NODE_VERSION: "22"
-  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
 jobs:
   verify:
@@ -49,13 +47,9 @@ jobs:
 
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/insightforge_test
-
       NEXT_PUBLIC_APP_URL: http://localhost:3000
       APP_NAME: InsightForge
       NODE_ENV: test
-
-      # Safe CI placeholders.
-      # These should be enough when your tests mock AI requests.
       AI_PROVIDER: openrouter
       AI_MODEL: openai/gpt-4o-mini
       OPENROUTER_API_KEY: test-openrouter-api-key
@@ -101,6 +95,10 @@ jobs:
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository
 
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -116,6 +114,34 @@ jobs:
 
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
+
+      - name: Validate required Vercel secrets
+        shell: bash
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::VERCEL_TOKEN is missing."
+            exit 1
+          fi
+
+          if [ -z "$VERCEL_ORG_ID" ]; then
+            echo "::error::VERCEL_ORG_ID is missing."
+            exit 1
+          fi
+
+          if [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::error::VERCEL_PROJECT_ID is missing."
+            exit 1
+          fi
+
+      - name: Verify Vercel authentication
+        run: vercel whoami --token="${{ secrets.VERCEL_TOKEN }}"
+
+      - name: Remove stale Vercel configuration
+        run: rm -rf .vercel
 
       - name: Pull Vercel preview configuration
         run: |
@@ -133,11 +159,13 @@ jobs:
         id: deploy-preview
         shell: bash
         run: |
-          DEPLOYMENT_URL=$(
+          set -euo pipefail
+
+          DEPLOYMENT_URL="$(
             vercel deploy \
               --prebuilt \
               --token="${{ secrets.VERCEL_TOKEN }}"
-          )
+          )"
 
           echo "deployment_url=$DEPLOYMENT_URL" >> "$GITHUB_OUTPUT"
           echo "Preview deployed to: $DEPLOYMENT_URL"
@@ -161,6 +189,8 @@ jobs:
 
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
     steps:
       - name: Checkout repository
@@ -184,6 +214,39 @@ jobs:
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
 
+      - name: Validate required deployment secrets
+        shell: bash
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::DATABASE_URL is missing."
+            exit 1
+          fi
+
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::VERCEL_TOKEN is missing."
+            exit 1
+          fi
+
+          if [ -z "$VERCEL_ORG_ID" ]; then
+            echo "::error::VERCEL_ORG_ID is missing."
+            exit 1
+          fi
+
+          if [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::error::VERCEL_PROJECT_ID is missing."
+            exit 1
+          fi
+
+      - name: Verify Vercel authentication
+        run: vercel whoami --token="${{ secrets.VERCEL_TOKEN }}"
+
+      - name: Remove stale Vercel configuration
+        run: rm -rf .vercel
+
       - name: Pull Vercel production configuration
         run: |
           vercel pull \
@@ -201,12 +264,14 @@ jobs:
         id: deploy-production
         shell: bash
         run: |
-          DEPLOYMENT_URL=$(
+          set -euo pipefail
+
+          DEPLOYMENT_URL="$(
             vercel deploy \
               --prebuilt \
               --prod \
               --token="${{ secrets.VERCEL_TOKEN }}"
-          )
+          )"
 
           echo "deployment_url=$DEPLOYMENT_URL" >> "$GITHUB_OUTPUT"
           echo "Production deployed to: $DEPLOYMENT_URL"
